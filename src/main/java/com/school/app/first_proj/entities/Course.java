@@ -50,6 +50,14 @@ public class Course {
     @ManyToMany(mappedBy ="courses" )
     private List<Student> students;
 
+    public void setStudents(List<Student> students) {
+        this.students = students;
+    }
+
+    public List<Student> getStudents() {
+        return students;
+    }
+
     public List<Instructor> getInstructors() {
         return instructors;
     }
