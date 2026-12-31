@@ -1,5 +1,6 @@
 package com.school.app.first_proj.Controller;
 
+import com.school.app.first_proj.repository.StudentRepository;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -32,11 +33,13 @@ import org.springframework.web.bind.annotation.RequestBody;
 @RequestMapping("/api/v1")
 public class SchoolController {
 
+  
     SchoolServiceInterface schoolService;
 
     @Autowired
     public SchoolController(SchoolServiceInterface schoolService){
         this.schoolService = schoolService;
+       
     }
 
     @GetMapping("/students")
@@ -76,8 +79,9 @@ public class SchoolController {
     }
 
     @PostMapping("/students")
-    public List<Student> addStudents(@RequestBody Map<String,Object> body) {
-        return null;
+    public Student addStudents(@RequestBody Student body) {
+        
+        return this.schoolService.savStudent(body);
     }
 
 

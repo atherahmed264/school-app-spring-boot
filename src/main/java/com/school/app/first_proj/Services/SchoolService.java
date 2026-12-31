@@ -3,6 +3,7 @@ package com.school.app.first_proj.Services;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 
 import com.school.app.first_proj.entities.Course;
@@ -18,12 +19,18 @@ public class SchoolService implements SchoolServiceInterface{
     private final StudentRepository studentRepository;
     private final CourseRepository courseRepository;
     private final InstructorRepository instructorRepository;
+    private  KafkaTemplate<String,String> kafkaTemplate;
 
     @Autowired
-    public SchoolService(StudentRepository studentRepository,CourseRepository courseRepository, InstructorRepository instructorRepository){
+    public SchoolService(StudentRepository studentRepository,
+        CourseRepository courseRepository, 
+        InstructorRepository instructorRepository,
+        KafkaTemplate<String,String> kafkaTemplate
+    ){
         this.studentRepository = studentRepository;
         this.courseRepository = courseRepository;
         this.instructorRepository = instructorRepository;
+        this.kafkaTemplate = kafkaTemplate;
     }
 
     
@@ -44,6 +51,25 @@ public class SchoolService implements SchoolServiceInterface{
     public List<Instructor> getAllInstructors() {
         List<Instructor> instructors = this.instructorRepository.findAll();
         return instructors;
+    }
+
+    @Override
+    public Student savStudent(Student student) throws RuntimeException {
+        if(this.studenExists(student.getEmail())){
+            throw new RuntimeException("Student already exists");
+        }
+        Student st = this.studentRepository.save(student);
+        this.kafkaTemplate.send("student-registration","Done");
+        return st;
+    }
+
+    public boolean studenExists(String email){
+
+        Student stu = this.studentRepository.findByEmail(email);
+        if(stu != null){
+            return true;
+        }
+        return false;
     }
 }
 

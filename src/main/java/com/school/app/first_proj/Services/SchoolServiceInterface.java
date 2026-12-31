@@ -10,4 +10,6 @@ public interface SchoolServiceInterface {
     public List<Student> getAllStudents();
     public List<Course> getAllCourses();
     public List<Instructor> getAllInstructors();
+
+    public Student savStudent(Student student);
 }
